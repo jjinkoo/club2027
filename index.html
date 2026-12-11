@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>2027 창업동아리 모집</title>
-<meta name="description" content="전남대학교 여수창업보육센터 2027 창업동아리 모집">
+<title>2027 여수캠퍼스 스타트업 창업동아리 모집</title>
+<meta name="description" content="전남대학교 여수창업보육센터 2027 여수캠퍼스 스타트업 창업동아리 모집">
 <meta name="theme-color" content="#4f5bd5">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -18,7 +18,9 @@
   header{display:flex;align-items:center;gap:10px;padding:10px 16px;background:#4f5bd5;color:#fff}
   header img{width:32px;height:32px;border-radius:8px}
   header small{display:block;opacity:.85;font-size:12px}
-  header h1{margin:0;font-size:17px}
+  header h1{margin:0;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  header>div{min-width:0}
+  @media (max-width:480px){header h1{font-size:15px}}
   #wrap{position:relative;height:calc(100% - 56px)}
   iframe{border:0;width:100%;height:100%;display:block;background:#fff}
   .state{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;background:#f5f6fb}
@@ -31,10 +33,10 @@
 <body>
 <header>
   <img src="icon-192.png" alt="">
-  <div><small>전남대학교 여수창업보육센터</small><h1>2027 창업동아리 모집</h1></div>
+  <div><small>전남대학교 여수창업보육센터</small><h1>2027 여수캠퍼스 스타트업 창업동아리 모집</h1></div>
 </header>
 <div id="wrap">
-  <iframe id="app" title="2027 창업동아리 모집" allow="clipboard-write"></iframe>
+  <iframe id="app" title="2027 여수캠퍼스 스타트업 창업동아리 모집" allow="clipboard-write"></iframe>
   <div id="loading" class="state"><div class="spin"></div><p>접수 화면을 불러오는 중입니다…</p></div>
   <div id="slow" class="state hidden"><p>연결이 느립니다. 새 창으로 열면 더 빨리 열릴 수 있습니다.</p><a class="btn" id="openNew" target="_blank" rel="noopener">새 창으로 열기</a></div>
   <div id="offline" class="state hidden"><p>인터넷 연결을 확인해 주세요.</p><button onclick="load()">다시 시도</button></div>

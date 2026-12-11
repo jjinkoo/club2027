@@ -32,6 +32,8 @@
   #wrap{position:relative;height:calc(100% - 56px)}
   iframe{border:0;width:100%;height:100%;display:block;background:#fff}
   .state{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;background:#f5f6fb}
+  #toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);z-index:20;background:rgba(30,32,60,.92);color:#fff;padding:12px 20px;border-radius:999px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;white-space:nowrap}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
   .hidden,#install.hidden,#guide.hidden{display:none}
   button,a.btn{border:0;border-radius:8px;padding:10px 18px;font-size:15px;background:#4f5bd5;color:#fff;text-decoration:none;cursor:pointer}
   .spin{width:36px;height:36px;border:4px solid #d6d9f5;border-top-color:#4f5bd5;border-radius:50%;animation:s 1s linear infinite}
@@ -44,6 +46,7 @@
   <div><small>전남대학교 여수창업보육센터</small><h1>2027 여수캠퍼스 스타트업 창업동아리 모집</h1></div>
   <button id="install" class="hidden" type="button">앱 설치</button>
 </header>
+<div id="toast" role="status" aria-live="polite"></div>
 <div id="guide" class="hidden" role="dialog" aria-modal="true">
   <div class="box">
     <img src="icon-192.png" alt="">
@@ -87,16 +90,28 @@
     var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
     var inApp = /KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua);
     function guide(items){ $("steps").innerHTML = items.map(function(t){return "<li>"+t+"</li>"}).join(""); $("guide").classList.remove("hidden"); }
+    var tt;
+    function toast(msg){ var t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(tt); tt=setTimeout(function(){t.classList.remove("show")},3000); }
+    // 설치 가능할 때마다(지우고 다시 들어와도) 버튼을 다시 보여줌
     window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); deferred = e; btn.classList.remove("hidden"); });
-    window.addEventListener("appinstalled", function(){ deferred = null; btn.classList.add("hidden"); });
-    if (inApp || ios) btn.classList.remove("hidden");
+    window.addEventListener("appinstalled", function(){ deferred = null; toast("설치되었습니다"); });
+    btn.classList.remove("hidden");
     btn.addEventListener("click", function(){
-      if (deferred) { deferred.prompt(); deferred.userChoice.then(function(){ deferred = null; }); return; }
+      if (deferred) { var d = deferred; d.prompt(); d.userChoice.then(function(r){ if (r.outcome !== "accepted") return; deferred = null; }); return; }
+      if (!ios && !inApp && navigator.getInstalledRelatedApps) {
+        navigator.getInstalledRelatedApps().then(function(list){
+          if (list && list.length) toast("이미 설치되어 있습니다"); else showGuide();
+        }).catch(showGuide);
+        return;
+      }
+      showGuide();
+    });
+    function showGuide(){
       if (inApp && ios) guide(["오른쪽 아래(또는 위) <b>⋯ / 공유</b> 버튼을 누르세요.", "<b>Safari로 열기</b>를 고르세요.", "Safari에서 다시 <b>앱 설치</b>를 누르세요."]);
       else if (inApp) guide(["오른쪽 위(또는 아래) <b>⋮</b> 버튼을 누르세요.", "<b>다른 브라우저로 열기</b>를 고르세요.", "Chrome에서 다시 <b>앱 설치</b>를 누르세요."]);
       else if (ios) guide(["화면 아래(아이패드는 위) <b>공유 버튼</b>(네모에 위쪽 화살표)을 누르세요.", "목록에서 <b>홈 화면에 추가</b>를 누르세요.", "오른쪽 위 <b>추가</b>를 누르면 끝!"]);
-      else guide(["브라우저 주소창 오른쪽의 <b>설치 아이콘</b>(⊕ 모양)을 누르세요.", "없으면 오른쪽 위 <b>⋮</b> 메뉴 → <b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 누르세요."]);
-    });
+      else guide(["브라우저 주소창 오른쪽의 <b>설치 아이콘</b>(⊕ 모양)을 누르세요.", "없으면 오른쪽 위 <b>⋮</b> 메뉴 → <b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 누르세요.", "이미 설치했다면 바탕화면·홈 화면의 <b>창업동아리</b> 아이콘으로 여세요."]);
+    }
   })();
 </script>
 </body>

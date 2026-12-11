@@ -10,8 +10,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="창업동아리">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:#f5f6fb;color:#222}
@@ -20,6 +21,13 @@
   header small{display:block;opacity:.85;font-size:12px}
   header h1{margin:0;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   header>div{min-width:0}
+  #install{margin-left:auto;flex:none;background:#fff;color:#4f5bd5;font-weight:700;font-size:14px;padding:8px 14px;border-radius:999px}
+  #guide{position:fixed;inset:0;z-index:10;background:rgba(20,22,50,.55);display:flex;align-items:flex-end;justify-content:center;padding:16px}
+  #guide .box{background:#fff;border-radius:16px;max-width:420px;width:100%;padding:20px;line-height:1.6}
+  #guide .box img{width:56px;height:56px;border-radius:14px;float:left;margin-right:12px}
+  #guide h2{margin:0 0 4px;font-size:17px}
+  #guide ol{clear:both;margin:14px 0;padding-left:20px}
+  #guide button{width:100%}
   @media (max-width:480px){header h1{font-size:15px}}
   #wrap{position:relative;height:calc(100% - 56px)}
   iframe{border:0;width:100%;height:100%;display:block;background:#fff}
@@ -34,7 +42,17 @@
 <header>
   <img src="icon-192.png" alt="">
   <div><small>전남대학교 여수창업보육센터</small><h1>2027 여수캠퍼스 스타트업 창업동아리 모집</h1></div>
+  <button id="install" class="hidden" type="button">앱 설치</button>
 </header>
+<div id="guide" class="hidden" role="dialog" aria-modal="true">
+  <div class="box">
+    <img src="icon-192.png" alt="">
+    <h2>바탕화면에 앱으로 설치하기</h2>
+    <div>한 번 설치하면 아이콘을 눌러 바로 열 수 있어요.</div>
+    <ol id="steps"></ol>
+    <button type="button" onclick="document.getElementById('guide').classList.add('hidden')">확인</button>
+  </div>
+</div>
 <div id="wrap">
   <iframe id="app" title="2027 여수캠퍼스 스타트업 창업동아리 모집" allow="clipboard-write"></iframe>
   <div id="loading" class="state"><div class="spin"></div><p>접수 화면을 불러오는 중입니다…</p></div>
@@ -60,6 +78,26 @@
   window.addEventListener("online", load);
   load();
   if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js")}
+
+  // ▼ 앱 설치 버튼 (이미 설치해서 앱으로 열었으면 숨김)
+  (function(){
+    var ua = navigator.userAgent, btn = $("install"), deferred = null;
+    var standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+    if (standalone) return;
+    var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    var inApp = /KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua);
+    function guide(items){ $("steps").innerHTML = items.map(function(t){return "<li>"+t+"</li>"}).join(""); $("guide").classList.remove("hidden"); }
+    window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); deferred = e; btn.classList.remove("hidden"); });
+    window.addEventListener("appinstalled", function(){ deferred = null; btn.classList.add("hidden"); });
+    if (inApp || ios) btn.classList.remove("hidden");
+    btn.addEventListener("click", function(){
+      if (deferred) { deferred.prompt(); deferred.userChoice.then(function(){ deferred = null; }); return; }
+      if (inApp && ios) guide(["오른쪽 아래(또는 위) <b>⋯ / 공유</b> 버튼을 누르세요.", "<b>Safari로 열기</b>를 고르세요.", "Safari에서 다시 <b>앱 설치</b>를 누르세요."]);
+      else if (inApp) guide(["오른쪽 위(또는 아래) <b>⋮</b> 버튼을 누르세요.", "<b>다른 브라우저로 열기</b>를 고르세요.", "Chrome에서 다시 <b>앱 설치</b>를 누르세요."]);
+      else if (ios) guide(["화면 아래(아이패드는 위) <b>공유 버튼</b>(네모에 위쪽 화살표)을 누르세요.", "목록에서 <b>홈 화면에 추가</b>를 누르세요.", "오른쪽 위 <b>추가</b>를 누르면 끝!"]);
+      else guide(["브라우저 주소창 오른쪽의 <b>설치 아이콘</b>(⊕ 모양)을 누르세요.", "없으면 오른쪽 위 <b>⋮</b> 메뉴 → <b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 누르세요."]);
+    });
+  })();
 </script>
 </body>
 </html>

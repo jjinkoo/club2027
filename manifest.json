@@ -1,13 +1,18 @@
 {
+  "id": "./",
   "name": "2027 여수캠퍼스 스타트업 창업동아리 모집",
   "short_name": "창업동아리",
+  "description": "전남대학교 여수창업보육센터 2027 여수캠퍼스 스타트업 창업동아리 모집",
+  "lang": "ko",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f5f6fb",
   "theme_color": "#4f5bd5",
   "icons": [
-    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
   ]
 }
